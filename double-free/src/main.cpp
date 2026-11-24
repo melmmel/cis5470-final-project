@@ -1,0 +1,281 @@
+// usage: double-free [-v] <prog.ll> <prog.pts.json>
+//   -v   also print the IN and OUT facts of every basic block
+
+#include "llvm/IR/CFG.h"
+#include "llvm/IR/DebugInfoMetadata.h"
+#include "llvm/IR/Function.h"
+#include "llvm/IR/Instructions.h"
+#include "llvm/IR/LLVMContext.h"
+#include "llvm/IR/Module.h"
+#include "llvm/IR/ModuleSlotTracker.h"
+#include "llvm/IRReader/IRReader.h"
+#include "llvm/Support/JSON.h"
+#include "llvm/Support/MemoryBuffer.h"
+#include "llvm/Support/SourceMgr.h"
+#include "llvm/Support/raw_ostream.h"
+
+#include <deque>
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
+using namespace llvm;
+
+class PointsTo {
+public:
+  bool load(const std::string &Path) {
+    auto Buffer = MemoryBuffer::getFile(Path);
+    if (!Buffer) {
+      errs() << "error: cannot read " << Path << "\n";
+      return false;
+    }
+    Expected<json::Value> Parsed = json::parse((*Buffer)->getBuffer());
+    if (!Parsed) {
+      errs() << "error: " << Path << " is not valid JSON: "
+             << toString(Parsed.takeError()) << "\n";
+      return false;
+    }
+    const json::Object *Root = Parsed->getAsObject();
+    const json::Object *Registers = Root ? Root->getObject("registers") : nullptr;
+    if (!Registers) {
+      errs() << "error: " << Path << " has no \"registers\" object\n";
+      return false;
+    }
+    for (const auto &[FunctionName, Regs] : *Registers) {
+      const json::Object *RegMap = Regs.getAsObject();
+      if (!RegMap)
+        continue;
+      for (const auto &[RegName, Objects] : *RegMap) {
+        const json::Array *List = Objects.getAsArray();
+        if (!List)
+          continue;
+        auto &Set = Sets[FunctionName.str()][RegName.str()];
+        for (const json::Value &Obj : *List)
+          if (auto S = Obj.getAsString())
+            Set.insert(S->str());
+      }
+    }
+    return true;
+  }
+
+  std::set<std::string> query(const std::string &Function,
+                              const std::string &Reg) const {
+    auto F = Sets.find(Function);
+    if (F == Sets.end())
+      return {};
+    auto R = F->second.find(Reg);
+    if (R == F->second.end())
+      return {};
+    return R->second;
+  }
+
+private:
+  std::map<std::string, std::map<std::string, std::set<std::string>>> Sets;
+};
+
+std::string nameOf(const Value &V, ModuleSlotTracker &MST) {
+  std::string S;
+  raw_string_ostream OS(S);
+  V.printAsOperand(OS, /*PrintType=*/false, MST);
+  return OS.str();
+}
+
+bool isCallTo(const Instruction &I, StringRef Name) {
+  if (const auto *Call = dyn_cast<CallInst>(&I))
+    if (const Function *Callee = Call->getCalledFunction())
+      return Callee->getName() == Name;
+  return false;
+}
+
+unsigned lineOf(const Instruction &I) {
+  if (const DebugLoc &Loc = I.getDebugLoc())
+    return Loc.getLine();
+  return 0;
+}
+
+std::string fileOf(const Instruction &I) {
+  if (const DebugLoc &Loc = I.getDebugLoc())
+    if (const auto *Scope = dyn_cast<DIScope>(Loc.getScope()))
+      return Scope->getFilename().str();
+  return "?";
+}
+
+enum class State { Alloc, Freed };
+
+using Fact = std::pair<std::string, State>;
+using Facts = std::set<Fact>;
+
+std::string toString(State S) { return S == State::Alloc ? "Alloc" : "Freed"; }
+
+std::string toString(const Facts &Fs) {
+  std::string Out = "{";
+  for (const Fact &F : Fs)
+    Out += " (" + F.first + "," + toString(F.second) + ")";
+  return Out + " }";
+}
+
+class DoubleFreeAnalysis {
+public:
+  DoubleFreeAnalysis(Function &F, const PointsTo &PTS, ModuleSlotTracker &MST)
+      : F(F), PTS(PTS), MST(MST) {
+    MST.incorporateFunction(F);
+  }
+
+  void run() {
+    std::deque<BasicBlock *> Worklist;
+    std::set<BasicBlock *> OnWorklist;
+    for (BasicBlock &BB : F) {
+      Worklist.push_back(&BB);
+      OnWorklist.insert(&BB);
+    }
+
+    while (!Worklist.empty()) {
+      BasicBlock *BB = Worklist.front();
+      Worklist.pop_front();
+      OnWorklist.erase(BB);
+
+      Facts NewIn;
+      for (BasicBlock *Pred : predecessors(BB))
+        NewIn.insert(Out[Pred].begin(), Out[Pred].end());
+      In[BB] = NewIn;
+
+      Facts NewOut = NewIn;
+      for (Instruction &I : *BB)
+        transfer(I, NewOut);
+
+      if (NewOut != Out[BB]) {
+        Out[BB] = NewOut;
+        for (BasicBlock *Succ : successors(BB))
+          if (OnWorklist.insert(Succ).second)
+            Worklist.push_back(Succ);
+      }
+    }
+  }
+
+  void report(const std::map<std::string, std::string> &SiteLabel,
+              unsigned &NumReports) {
+    for (BasicBlock &BB : F) {
+      Facts Current = In[&BB];
+      for (Instruction &I : BB) {
+        if (isCallTo(I, "free"))
+          check(I, Current, SiteLabel, NumReports);
+        transfer(I, Current);
+      }
+    }
+  }
+
+  void printBlocks() {
+    outs() << "function " << F.getName() << "\n";
+    for (BasicBlock &BB : F) {
+      outs() << "  block " << nameOf(BB, MST) << "\n"
+             << "    IN  = " << toString(In[&BB]) << "\n"
+             << "    OUT = " << toString(Out[&BB]) << "\n";
+    }
+  }
+
+private:
+  Function &F;
+  const PointsTo &PTS;
+  ModuleSlotTracker &MST;
+  std::map<BasicBlock *, Facts> In, Out;
+
+  std::set<std::string> heapObjectsOfArg(Instruction &I) {
+    const Value *Arg = cast<CallInst>(I).getArgOperand(0);
+    std::set<std::string> Result;
+    for (const std::string &Obj : PTS.query(F.getName().str(), nameOf(*Arg, MST)))
+      if (Obj.rfind("heap:", 0) == 0)
+        Result.insert(Obj);
+    return Result;
+  }
+
+  void genKill(Instruction &I, Facts &Gen, Facts &Kill) {
+    if (isCallTo(I, "malloc")) {
+      std::string Site = "heap:" + F.getName().str() + ":" + nameOf(I, MST);
+      Gen = {{Site, State::Alloc}};
+      Kill = {{Site, State::Alloc}, {Site, State::Freed}};
+    } else if (isCallTo(I, "free")) {
+      std::set<std::string> P = heapObjectsOfArg(I);
+      for (const std::string &Site : P)
+        Gen.insert({Site, State::Freed});
+      if (P.size() == 1)
+        Kill = {{*P.begin(), State::Alloc}};
+    }
+  }
+
+  void transfer(Instruction &I, Facts &Fs) {
+    Facts Gen, Kill;
+    genKill(I, Gen, Kill);
+    for (const Fact &K : Kill)
+      Fs.erase(K);
+    Fs.insert(Gen.begin(), Gen.end());
+  }
+
+  void check(Instruction &I, const Facts &InFacts,
+             const std::map<std::string, std::string> &SiteLabel,
+             unsigned &NumReports) {
+    std::set<std::string> P = heapObjectsOfArg(I);
+    for (const std::string &Site : P) {
+      if (!InFacts.count({Site, State::Freed}))
+        continue;
+      bool Definite = P.size() == 1 && !InFacts.count({Site, State::Alloc});
+      auto Label = SiteLabel.find(Site);
+      outs() << fileOf(I) << ":" << lineOf(I) << ": "
+             << (Definite ? "definite" : "possible") << " double free of "
+             << (Label != SiteLabel.end() ? Label->second : Site) << " in "
+             << F.getName() << "\n";
+      ++NumReports;
+    }
+  }
+};
+
+int main(int argc, char **argv) {
+  bool Verbose = argc == 4 && StringRef(argv[1]) == "-v";
+  if (argc != 3 && !Verbose) {
+    errs() << "usage: " << argv[0] << " [-v] <prog.ll> <prog.pts.json>\n";
+    return 2;
+  }
+  const char *IRPath = argv[argc - 2];
+  const char *JSONPath = argv[argc - 1];
+
+  LLVMContext Context;
+  SMDiagnostic Err;
+  std::unique_ptr<Module> M = parseIRFile(IRPath, Err, Context);
+  if (!M) {
+    Err.print(argv[0], errs());
+    return 2;
+  }
+
+  PointsTo PTS;
+  if (!PTS.load(JSONPath))
+    return 2;
+
+  ModuleSlotTracker MST(M.get());
+
+  std::map<std::string, std::string> SiteLabel;
+  for (Function &F : *M) {
+    MST.incorporateFunction(F);
+    for (BasicBlock &BB : F)
+      for (Instruction &I : BB)
+        if (isCallTo(I, "malloc"))
+          SiteLabel["heap:" + F.getName().str() + ":" + nameOf(I, MST)] =
+              "malloc@line " + std::to_string(lineOf(I));
+  }
+
+  unsigned NumReports = 0;
+  for (Function &F : *M) {
+    if (F.isDeclaration())
+      continue;
+    DoubleFreeAnalysis Analysis(F, PTS, MST);
+    Analysis.run();
+    if (Verbose)
+      Analysis.printBlocks();
+    Analysis.report(SiteLabel, NumReports);
+  }
+
+  if (NumReports == 0)
+    outs() << "no double free found\n";
+  return NumReports == 0 ? 0 : 1;
+}
