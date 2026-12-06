@@ -39,20 +39,20 @@ public:
       return false;
     }
     const json::Object *Root = Parsed->getAsObject();
-    const json::Object *Registers = Root ? Root->getObject("registers") : nullptr;
-    if (!Registers) {
-      errs() << "error: " << Path << " has no \"registers\" object\n";
+    const json::Object *Locals = Root ? Root->getObject("locals") : nullptr;
+    if (!Locals) {
+      errs() << "error: " << Path << " has no \"locals\" object\n";
       return false;
     }
-    for (const auto &[FunctionName, Regs] : *Registers) {
-      const json::Object *RegMap = Regs.getAsObject();
-      if (!RegMap)
+    for (const auto &[FunctionName, FunctionLocals] : *Locals) {
+      const json::Object *LocalMap = FunctionLocals.getAsObject();
+      if (!LocalMap)
         continue;
-      for (const auto &[RegName, Objects] : *RegMap) {
+      for (const auto &[LocalName, Objects] : *LocalMap) {
         const json::Array *List = Objects.getAsArray();
         if (!List)
           continue;
-        auto &Set = Sets[FunctionName.str()][RegName.str()];
+        auto &Set = Sets[FunctionName.str()][LocalName.str()];
         for (const json::Value &Obj : *List)
           if (auto S = Obj.getAsString())
             Set.insert(S->str());
@@ -62,14 +62,14 @@ public:
   }
 
   std::set<std::string> query(const std::string &Function,
-                              const std::string &Reg) const {
+                              const std::string &Local) const {
     auto F = Sets.find(Function);
     if (F == Sets.end())
       return {};
-    auto R = F->second.find(Reg);
-    if (R == F->second.end())
+    auto L = F->second.find(Local);
+    if (L == F->second.end())
       return {};
-    return R->second;
+    return L->second;
   }
 
 private:
