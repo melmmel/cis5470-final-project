@@ -125,30 +125,29 @@ public:
   }
 
   void run() {
-    std::deque<BasicBlock *> Worklist;
-    std::set<BasicBlock *> OnWorklist;
-    for (BasicBlock &BB : F) {
-      Worklist.push_back(&BB);
-      OnWorklist.insert(&BB);
-    }
+    std::deque<Instruction *> Worklist;
+    std::set<Instruction *> OnWorklist;
+    for (BasicBlock &BB : F)
+      for (Instruction &I : BB) {
+        Worklist.push_back(&I);
+        OnWorklist.insert(&I);
+      }
 
     while (!Worklist.empty()) {
-      BasicBlock *BB = Worklist.front();
+      Instruction *I = Worklist.front();
       Worklist.pop_front();
-      OnWorklist.erase(BB);
+      OnWorklist.erase(I);
 
       Facts NewIn;
-      for (BasicBlock *Pred : predecessors(BB))
+      for (Instruction *Pred : predecessorsOf(I))
         NewIn.insert(Out[Pred].begin(), Out[Pred].end());
-      In[BB] = NewIn;
+      In[I] = NewIn;
 
-      Facts NewOut = NewIn;
-      for (Instruction &I : *BB)
-        transfer(I, NewOut);
+      Facts NewOut = transfer(*I, NewIn);
 
-      if (NewOut != Out[BB]) {
-        Out[BB] = NewOut;
-        for (BasicBlock *Succ : successors(BB))
+      if (NewOut != Out[I]) {
+        Out[I] = NewOut;
+        for (Instruction *Succ : successorsOf(I))
           if (OnWorklist.insert(Succ).second)
             Worklist.push_back(Succ);
       }
@@ -157,22 +156,18 @@ public:
 
   void report(const std::map<std::string, std::string> &SiteLabel,
               unsigned &NumReports) {
-    for (BasicBlock &BB : F) {
-      Facts Current = In[&BB];
-      for (Instruction &I : BB) {
+    for (BasicBlock &BB : F)
+      for (Instruction &I : BB)
         if (isCallTo(I, "free"))
-          check(I, Current, SiteLabel, NumReports);
-        transfer(I, Current);
-      }
-    }
+          check(I, In[&I], SiteLabel, NumReports);
   }
 
   void printBlocks() {
     outs() << "function " << F.getName() << "\n";
     for (BasicBlock &BB : F) {
       outs() << "  block " << nameOf(BB, MST) << "\n"
-             << "    IN  = " << toString(In[&BB]) << "\n"
-             << "    OUT = " << toString(Out[&BB]) << "\n";
+             << "    IN  = " << toString(In[&BB.front()]) << "\n"
+             << "    OUT = " << toString(Out[BB.getTerminator()]) << "\n";
     }
   }
 
@@ -180,7 +175,25 @@ private:
   Function &F;
   const PointsTo &PTS;
   ModuleSlotTracker &MST;
-  std::map<BasicBlock *, Facts> In, Out;
+  std::map<Instruction *, Facts> In, Out;
+
+  std::vector<Instruction *> predecessorsOf(Instruction *I) {
+    if (Instruction *Prev = I->getPrevNode())
+      return {Prev};
+    std::vector<Instruction *> Result;
+    for (BasicBlock *Pred : predecessors(I->getParent()))
+      Result.push_back(Pred->getTerminator());
+    return Result;
+  }
+
+  std::vector<Instruction *> successorsOf(Instruction *I) {
+    if (Instruction *Next = I->getNextNode())
+      return {Next};
+    std::vector<Instruction *> Result;
+    for (BasicBlock *Succ : successors(I->getParent()))
+      Result.push_back(&Succ->front());
+    return Result;
+  }
 
   std::set<std::string> heapObjectsOfArg(Instruction &I) {
     const Value *Arg = cast<CallInst>(I).getArgOperand(0);
@@ -205,12 +218,14 @@ private:
     }
   }
 
-  void transfer(Instruction &I, Facts &Fs) {
+  Facts transfer(Instruction &I, const Facts &InFacts) {
     Facts Gen, Kill;
     genKill(I, Gen, Kill);
+    Facts Result = InFacts;
     for (const Fact &K : Kill)
-      Fs.erase(K);
-    Fs.insert(Gen.begin(), Gen.end());
+      Result.erase(K);
+    Result.insert(Gen.begin(), Gen.end());
+    return Result;
   }
 
   void check(Instruction &I, const Facts &InFacts,

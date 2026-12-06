@@ -1,0 +1,9 @@
+.git
+**/.git
+**/target
+**/build
+**/bench-out
+.devcontainer
+Dockerfile
+.dockerignore
+docker.sh
