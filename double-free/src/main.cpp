@@ -9,12 +9,14 @@
 #include "llvm/IR/Module.h"
 #include "llvm/IR/ModuleSlotTracker.h"
 #include "llvm/IRReader/IRReader.h"
-#include "llvm/Support/JSON.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/SourceMgr.h"
 #include "llvm/Support/raw_ostream.h"
 
+#include <nlohmann/json.hpp>
+
 #include <deque>
+#include <fstream>
 #include <map>
 #include <memory>
 #include <set>
@@ -27,37 +29,20 @@ using namespace llvm;
 class PointsTo {
 public:
   bool load(const std::string &Path) {
-    auto Buffer = MemoryBuffer::getFile(Path);
-    if (!Buffer) {
+    std::ifstream File(Path);
+    if (!File) {
       errs() << "error: cannot read " << Path << "\n";
       return false;
     }
-    Expected<json::Value> Parsed = json::parse((*Buffer)->getBuffer());
-    if (!Parsed) {
-      errs() << "error: " << Path << " is not valid JSON: "
-             << toString(Parsed.takeError()) << "\n";
+    nlohmann::json Root = nlohmann::json::parse(File, nullptr, false);
+    if (Root.is_discarded() || !Root.contains("locals")) {
+      errs() << "error: " << Path << " is not a points-to JSON file\n";
       return false;
     }
-    const json::Object *Root = Parsed->getAsObject();
-    const json::Object *Locals = Root ? Root->getObject("locals") : nullptr;
-    if (!Locals) {
-      errs() << "error: " << Path << " has no \"locals\" object\n";
-      return false;
-    }
-    for (const auto &[FunctionName, FunctionLocals] : *Locals) {
-      const json::Object *LocalMap = FunctionLocals.getAsObject();
-      if (!LocalMap)
-        continue;
-      for (const auto &[LocalName, Objects] : *LocalMap) {
-        const json::Array *List = Objects.getAsArray();
-        if (!List)
-          continue;
-        auto &Set = Sets[FunctionName.str()][LocalName.str()];
-        for (const json::Value &Obj : *List)
-          if (auto S = Obj.getAsString())
-            Set.insert(S->str());
-      }
-    }
+    for (auto &[FunctionName, FunctionLocals] : Root["locals"].items())
+      for (auto &[LocalName, Objects] : FunctionLocals.items())
+        for (auto &Obj : Objects)
+          Sets[FunctionName][LocalName].insert(Obj.get<std::string>());
     return true;
   }
 
