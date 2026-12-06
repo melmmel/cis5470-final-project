@@ -20,7 +20,7 @@ for src in "$dir"/*.c; do
     truth=$(grep -m1 -o 'EXPECT: [A-Z_]*' "$src" | cut -d' ' -f2)
 
     if ! "$CLANG" -S -emit-llvm -O0 -g -fno-discard-value-names "$src" -o "$out/$name.ll" 2>"$out/$name.err" \
-       || ! "$ANDERSEN" "$out/$name.ll" --json "$out/$name.pts.json" >/dev/null 2>>"$out/$name.err"; then
+       || ! "$ANDERSEN" "$out/$name.ll" json "$out/$name.pts.json" >/dev/null 2>>"$out/$name.err"; then
         printf '%-32s %-7s %-9s %s\n' "$name" "$truth" - "ERROR (see bench-out/$name.err)"
         err=$((err+1)); continue
     fi
