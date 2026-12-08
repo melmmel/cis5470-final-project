@@ -7,3 +7,5 @@
 Dockerfile
 .dockerignore
 docker.sh
+**/juliet.zip
+**/out

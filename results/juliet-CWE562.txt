@@ -1,0 +1,12 @@
+CWE-562, 2 test cases, IR: -O0 + mem2reg
+
+stack-escape  TP=0 FP=0 FN=2 TN=2 errors=0  precision=n/a  recall=0.00  time: mean 0.003s, max 0.003s per build
+csa           TP=2 FP=0 FN=0 TN=2 errors=0  precision=1.00  recall=1.00  time: mean 0.024s, max 0.025s per build
+
+per flow variant: bad builds reported / good builds reported (out of the cases in that variant)
+variant   stack-escape              csa                     
+01        bad 0/2  good 0/2         bad 2/2  good 0/2       
+
+wrong results (FN = bug not reported in the bad build, FP = report in the good build):
+FN     stack-escape	CWE562_Return_of_Stack_Variable_Address__return_buf_01
+FN     stack-escape	CWE562_Return_of_Stack_Variable_Address__return_pointer_buf_01

@@ -1,0 +1,257 @@
+CWE-415, 228 test cases, IR: -O0 + mem2reg
+
+double-free   TP=126 FP=6 FN=102 TN=222 errors=0  precision=0.95  recall=0.55  time: mean 0.010s, max 0.026s per build
+csa           TP=126 FP=0 FN=102 TN=228 errors=0  precision=1.00  recall=0.55  time: mean 0.037s, max 0.124s per build
+
+per flow variant: bad builds reported / good builds reported (out of the cases in that variant)
+variant   double-free               csa                     
+01        bad 6/6  good 0/6         bad 6/6  good 0/6       
+02        bad 6/6  good 0/6         bad 6/6  good 0/6       
+03        bad 6/6  good 0/6         bad 6/6  good 0/6       
+04        bad 6/6  good 0/6         bad 6/6  good 0/6       
+05        bad 6/6  good 0/6         bad 6/6  good 0/6       
+06        bad 6/6  good 0/6         bad 6/6  good 0/6       
+07        bad 6/6  good 0/6         bad 6/6  good 0/6       
+08        bad 6/6  good 0/6         bad 6/6  good 0/6       
+09        bad 6/6  good 0/6         bad 6/6  good 0/6       
+10        bad 6/6  good 0/6         bad 6/6  good 0/6       
+11        bad 6/6  good 0/6         bad 6/6  good 0/6       
+12        bad 6/6  good 0/6         bad 6/6  good 0/6       
+13        bad 6/6  good 0/6         bad 6/6  good 0/6       
+14        bad 6/6  good 0/6         bad 6/6  good 0/6       
+15        bad 6/6  good 0/6         bad 6/6  good 0/6       
+16        bad 6/6  good 0/6         bad 6/6  good 0/6       
+17        bad 6/6  good 6/6         bad 6/6  good 0/6       
+18        bad 6/6  good 0/6         bad 6/6  good 0/6       
+21        bad 0/6  good 0/6         bad 0/6  good 0/6       
+22        bad 0/6  good 0/6         bad 0/6  good 0/6       
+31        bad 6/6  good 0/6         bad 6/6  good 0/6       
+32        bad 6/6  good 0/6         bad 6/6  good 0/6       
+34        bad 6/6  good 0/6         bad 0/6  good 0/6       
+41        bad 0/6  good 0/6         bad 0/6  good 0/6       
+42        bad 0/6  good 0/6         bad 0/6  good 0/6       
+44        bad 0/6  good 0/6         bad 0/6  good 0/6       
+45        bad 0/6  good 0/6         bad 6/6  good 0/6       
+51        bad 0/6  good 0/6         bad 0/6  good 0/6       
+52        bad 0/6  good 0/6         bad 0/6  good 0/6       
+53        bad 0/6  good 0/6         bad 0/6  good 0/6       
+54        bad 0/6  good 0/6         bad 0/6  good 0/6       
+61        bad 0/6  good 0/6         bad 0/6  good 0/6       
+63        bad 0/6  good 0/6         bad 0/6  good 0/6       
+64        bad 0/6  good 0/6         bad 0/6  good 0/6       
+65        bad 0/6  good 0/6         bad 0/6  good 0/6       
+66        bad 0/6  good 0/6         bad 0/6  good 0/6       
+67        bad 0/6  good 0/6         bad 0/6  good 0/6       
+68        bad 0/6  good 0/6         bad 0/6  good 0/6       
+
+wrong results (FN = bug not reported in the bad build, FP = report in the good build):
+FN     csa	CWE415_Double_Free__malloc_free_char_21
+FN     csa	CWE415_Double_Free__malloc_free_char_22
+FN     csa	CWE415_Double_Free__malloc_free_char_34
+FN     csa	CWE415_Double_Free__malloc_free_char_41
+FN     csa	CWE415_Double_Free__malloc_free_char_42
+FN     csa	CWE415_Double_Free__malloc_free_char_44
+FN     csa	CWE415_Double_Free__malloc_free_char_51
+FN     csa	CWE415_Double_Free__malloc_free_char_52
+FN     csa	CWE415_Double_Free__malloc_free_char_53
+FN     csa	CWE415_Double_Free__malloc_free_char_54
+FN     csa	CWE415_Double_Free__malloc_free_char_61
+FN     csa	CWE415_Double_Free__malloc_free_char_63
+FN     csa	CWE415_Double_Free__malloc_free_char_64
+FN     csa	CWE415_Double_Free__malloc_free_char_65
+FN     csa	CWE415_Double_Free__malloc_free_char_66
+FN     csa	CWE415_Double_Free__malloc_free_char_67
+FN     csa	CWE415_Double_Free__malloc_free_char_68
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_21
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_22
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_34
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_41
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_42
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_44
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_51
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_52
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_53
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_54
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_61
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_63
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_64
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_65
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_66
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_67
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_68
+FN     csa	CWE415_Double_Free__malloc_free_int_21
+FN     csa	CWE415_Double_Free__malloc_free_int_22
+FN     csa	CWE415_Double_Free__malloc_free_int_34
+FN     csa	CWE415_Double_Free__malloc_free_int_41
+FN     csa	CWE415_Double_Free__malloc_free_int_42
+FN     csa	CWE415_Double_Free__malloc_free_int_44
+FN     csa	CWE415_Double_Free__malloc_free_int_51
+FN     csa	CWE415_Double_Free__malloc_free_int_52
+FN     csa	CWE415_Double_Free__malloc_free_int_53
+FN     csa	CWE415_Double_Free__malloc_free_int_54
+FN     csa	CWE415_Double_Free__malloc_free_int_61
+FN     csa	CWE415_Double_Free__malloc_free_int_63
+FN     csa	CWE415_Double_Free__malloc_free_int_64
+FN     csa	CWE415_Double_Free__malloc_free_int_65
+FN     csa	CWE415_Double_Free__malloc_free_int_66
+FN     csa	CWE415_Double_Free__malloc_free_int_67
+FN     csa	CWE415_Double_Free__malloc_free_int_68
+FN     csa	CWE415_Double_Free__malloc_free_long_21
+FN     csa	CWE415_Double_Free__malloc_free_long_22
+FN     csa	CWE415_Double_Free__malloc_free_long_34
+FN     csa	CWE415_Double_Free__malloc_free_long_41
+FN     csa	CWE415_Double_Free__malloc_free_long_42
+FN     csa	CWE415_Double_Free__malloc_free_long_44
+FN     csa	CWE415_Double_Free__malloc_free_long_51
+FN     csa	CWE415_Double_Free__malloc_free_long_52
+FN     csa	CWE415_Double_Free__malloc_free_long_53
+FN     csa	CWE415_Double_Free__malloc_free_long_54
+FN     csa	CWE415_Double_Free__malloc_free_long_61
+FN     csa	CWE415_Double_Free__malloc_free_long_63
+FN     csa	CWE415_Double_Free__malloc_free_long_64
+FN     csa	CWE415_Double_Free__malloc_free_long_65
+FN     csa	CWE415_Double_Free__malloc_free_long_66
+FN     csa	CWE415_Double_Free__malloc_free_long_67
+FN     csa	CWE415_Double_Free__malloc_free_long_68
+FN     csa	CWE415_Double_Free__malloc_free_struct_21
+FN     csa	CWE415_Double_Free__malloc_free_struct_22
+FN     csa	CWE415_Double_Free__malloc_free_struct_34
+FN     csa	CWE415_Double_Free__malloc_free_struct_41
+FN     csa	CWE415_Double_Free__malloc_free_struct_42
+FN     csa	CWE415_Double_Free__malloc_free_struct_44
+FN     csa	CWE415_Double_Free__malloc_free_struct_51
+FN     csa	CWE415_Double_Free__malloc_free_struct_52
+FN     csa	CWE415_Double_Free__malloc_free_struct_53
+FN     csa	CWE415_Double_Free__malloc_free_struct_54
+FN     csa	CWE415_Double_Free__malloc_free_struct_61
+FN     csa	CWE415_Double_Free__malloc_free_struct_63
+FN     csa	CWE415_Double_Free__malloc_free_struct_64
+FN     csa	CWE415_Double_Free__malloc_free_struct_65
+FN     csa	CWE415_Double_Free__malloc_free_struct_66
+FN     csa	CWE415_Double_Free__malloc_free_struct_67
+FN     csa	CWE415_Double_Free__malloc_free_struct_68
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_21
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_22
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_34
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_41
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_42
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_44
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_51
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_52
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_53
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_54
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_61
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_63
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_64
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_65
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_66
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_67
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_68
+FN     double-free	CWE415_Double_Free__malloc_free_char_21
+FN     double-free	CWE415_Double_Free__malloc_free_char_22
+FN     double-free	CWE415_Double_Free__malloc_free_char_41
+FN     double-free	CWE415_Double_Free__malloc_free_char_42
+FN     double-free	CWE415_Double_Free__malloc_free_char_44
+FN     double-free	CWE415_Double_Free__malloc_free_char_45
+FN     double-free	CWE415_Double_Free__malloc_free_char_51
+FN     double-free	CWE415_Double_Free__malloc_free_char_52
+FN     double-free	CWE415_Double_Free__malloc_free_char_53
+FN     double-free	CWE415_Double_Free__malloc_free_char_54
+FN     double-free	CWE415_Double_Free__malloc_free_char_61
+FN     double-free	CWE415_Double_Free__malloc_free_char_63
+FN     double-free	CWE415_Double_Free__malloc_free_char_64
+FN     double-free	CWE415_Double_Free__malloc_free_char_65
+FN     double-free	CWE415_Double_Free__malloc_free_char_66
+FN     double-free	CWE415_Double_Free__malloc_free_char_67
+FN     double-free	CWE415_Double_Free__malloc_free_char_68
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_21
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_22
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_41
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_42
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_44
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_45
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_51
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_52
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_53
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_54
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_61
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_63
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_64
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_65
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_66
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_67
+FN     double-free	CWE415_Double_Free__malloc_free_int64_t_68
+FN     double-free	CWE415_Double_Free__malloc_free_int_21
+FN     double-free	CWE415_Double_Free__malloc_free_int_22
+FN     double-free	CWE415_Double_Free__malloc_free_int_41
+FN     double-free	CWE415_Double_Free__malloc_free_int_42
+FN     double-free	CWE415_Double_Free__malloc_free_int_44
+FN     double-free	CWE415_Double_Free__malloc_free_int_45
+FN     double-free	CWE415_Double_Free__malloc_free_int_51
+FN     double-free	CWE415_Double_Free__malloc_free_int_52
+FN     double-free	CWE415_Double_Free__malloc_free_int_53
+FN     double-free	CWE415_Double_Free__malloc_free_int_54
+FN     double-free	CWE415_Double_Free__malloc_free_int_61
+FN     double-free	CWE415_Double_Free__malloc_free_int_63
+FN     double-free	CWE415_Double_Free__malloc_free_int_64
+FN     double-free	CWE415_Double_Free__malloc_free_int_65
+FN     double-free	CWE415_Double_Free__malloc_free_int_66
+FN     double-free	CWE415_Double_Free__malloc_free_int_67
+FN     double-free	CWE415_Double_Free__malloc_free_int_68
+FN     double-free	CWE415_Double_Free__malloc_free_long_21
+FN     double-free	CWE415_Double_Free__malloc_free_long_22
+FN     double-free	CWE415_Double_Free__malloc_free_long_41
+FN     double-free	CWE415_Double_Free__malloc_free_long_42
+FN     double-free	CWE415_Double_Free__malloc_free_long_44
+FN     double-free	CWE415_Double_Free__malloc_free_long_45
+FN     double-free	CWE415_Double_Free__malloc_free_long_51
+FN     double-free	CWE415_Double_Free__malloc_free_long_52
+FN     double-free	CWE415_Double_Free__malloc_free_long_53
+FN     double-free	CWE415_Double_Free__malloc_free_long_54
+FN     double-free	CWE415_Double_Free__malloc_free_long_61
+FN     double-free	CWE415_Double_Free__malloc_free_long_63
+FN     double-free	CWE415_Double_Free__malloc_free_long_64
+FN     double-free	CWE415_Double_Free__malloc_free_long_65
+FN     double-free	CWE415_Double_Free__malloc_free_long_66
+FN     double-free	CWE415_Double_Free__malloc_free_long_67
+FN     double-free	CWE415_Double_Free__malloc_free_long_68
+FN     double-free	CWE415_Double_Free__malloc_free_struct_21
+FN     double-free	CWE415_Double_Free__malloc_free_struct_22
+FN     double-free	CWE415_Double_Free__malloc_free_struct_41
+FN     double-free	CWE415_Double_Free__malloc_free_struct_42
+FN     double-free	CWE415_Double_Free__malloc_free_struct_44
+FN     double-free	CWE415_Double_Free__malloc_free_struct_45
+FN     double-free	CWE415_Double_Free__malloc_free_struct_51
+FN     double-free	CWE415_Double_Free__malloc_free_struct_52
+FN     double-free	CWE415_Double_Free__malloc_free_struct_53
+FN     double-free	CWE415_Double_Free__malloc_free_struct_54
+FN     double-free	CWE415_Double_Free__malloc_free_struct_61
+FN     double-free	CWE415_Double_Free__malloc_free_struct_63
+FN     double-free	CWE415_Double_Free__malloc_free_struct_64
+FN     double-free	CWE415_Double_Free__malloc_free_struct_65
+FN     double-free	CWE415_Double_Free__malloc_free_struct_66
+FN     double-free	CWE415_Double_Free__malloc_free_struct_67
+FN     double-free	CWE415_Double_Free__malloc_free_struct_68
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_21
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_22
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_41
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_42
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_44
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_45
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_51
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_52
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_53
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_54
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_61
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_63
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_64
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_65
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_66
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_67
+FN     double-free	CWE415_Double_Free__malloc_free_wchar_t_68
+FP     double-free	CWE415_Double_Free__malloc_free_char_17
+FP     double-free	CWE415_Double_Free__malloc_free_int64_t_17
+FP     double-free	CWE415_Double_Free__malloc_free_int_17
+FP     double-free	CWE415_Double_Free__malloc_free_long_17
+FP     double-free	CWE415_Double_Free__malloc_free_struct_17
+FP     double-free	CWE415_Double_Free__malloc_free_wchar_t_17

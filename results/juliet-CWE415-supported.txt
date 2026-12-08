@@ -1,0 +1,42 @@
+CWE-415 (supported cases only), 126 test cases, IR: -O0 + mem2reg
+
+double-free   TP=126 FP=6 FN=0 TN=120 errors=0  precision=0.95  recall=1.00  time: mean 0.011s, max 0.014s per build
+csa           TP=120 FP=0 FN=6 TN=126 errors=0  precision=1.00  recall=0.95  time: mean 0.026s, max 0.060s per build
+
+per flow variant: bad builds reported / good builds reported (out of the cases in that variant)
+variant   double-free               csa                     
+01        bad 6/6  good 0/6         bad 6/6  good 0/6       
+02        bad 6/6  good 0/6         bad 6/6  good 0/6       
+03        bad 6/6  good 0/6         bad 6/6  good 0/6       
+04        bad 6/6  good 0/6         bad 6/6  good 0/6       
+05        bad 6/6  good 0/6         bad 6/6  good 0/6       
+06        bad 6/6  good 0/6         bad 6/6  good 0/6       
+07        bad 6/6  good 0/6         bad 6/6  good 0/6       
+08        bad 6/6  good 0/6         bad 6/6  good 0/6       
+09        bad 6/6  good 0/6         bad 6/6  good 0/6       
+10        bad 6/6  good 0/6         bad 6/6  good 0/6       
+11        bad 6/6  good 0/6         bad 6/6  good 0/6       
+12        bad 6/6  good 0/6         bad 6/6  good 0/6       
+13        bad 6/6  good 0/6         bad 6/6  good 0/6       
+14        bad 6/6  good 0/6         bad 6/6  good 0/6       
+15        bad 6/6  good 0/6         bad 6/6  good 0/6       
+16        bad 6/6  good 0/6         bad 6/6  good 0/6       
+17        bad 6/6  good 6/6         bad 6/6  good 0/6       
+18        bad 6/6  good 0/6         bad 6/6  good 0/6       
+31        bad 6/6  good 0/6         bad 6/6  good 0/6       
+32        bad 6/6  good 0/6         bad 6/6  good 0/6       
+34        bad 6/6  good 0/6         bad 0/6  good 0/6       
+
+wrong results (FN = bug not reported in the bad build, FP = report in the good build):
+FN     csa	CWE415_Double_Free__malloc_free_char_34
+FN     csa	CWE415_Double_Free__malloc_free_int64_t_34
+FN     csa	CWE415_Double_Free__malloc_free_int_34
+FN     csa	CWE415_Double_Free__malloc_free_long_34
+FN     csa	CWE415_Double_Free__malloc_free_struct_34
+FN     csa	CWE415_Double_Free__malloc_free_wchar_t_34
+FP     double-free	CWE415_Double_Free__malloc_free_char_17
+FP     double-free	CWE415_Double_Free__malloc_free_int64_t_17
+FP     double-free	CWE415_Double_Free__malloc_free_int_17
+FP     double-free	CWE415_Double_Free__malloc_free_long_17
+FP     double-free	CWE415_Double_Free__malloc_free_struct_17
+FP     double-free	CWE415_Double_Free__malloc_free_wchar_t_17

@@ -1,0 +1,179 @@
+CWE-401 (supported cases only), 228 test cases, IR: -O0 + mem2reg
+
+mem-leak      TP=222 FP=6 FN=6 TN=222 errors=0  precision=0.97  recall=0.97  time: mean 0.004s, max 0.015s per build
+csa           TP=150 FP=42 FN=78 TN=186 errors=0  precision=0.78  recall=0.66  time: mean 0.038s, max 0.131s per build
+
+per flow variant: bad builds reported / good builds reported (out of the cases in that variant)
+variant   mem-leak                  csa                     
+01        bad 6/6  good 0/6         bad 6/6  good 0/6       
+02        bad 6/6  good 0/6         bad 6/6  good 0/6       
+03        bad 6/6  good 0/6         bad 6/6  good 0/6       
+04        bad 6/6  good 0/6         bad 6/6  good 0/6       
+05        bad 6/6  good 0/6         bad 6/6  good 6/6       
+06        bad 6/6  good 0/6         bad 6/6  good 0/6       
+07        bad 6/6  good 0/6         bad 6/6  good 6/6       
+08        bad 6/6  good 0/6         bad 6/6  good 0/6       
+09        bad 6/6  good 0/6         bad 6/6  good 6/6       
+10        bad 6/6  good 0/6         bad 6/6  good 6/6       
+11        bad 6/6  good 0/6         bad 6/6  good 6/6       
+12        bad 0/6  good 0/6         bad 6/6  good 0/6       
+13        bad 6/6  good 0/6         bad 6/6  good 0/6       
+14        bad 6/6  good 0/6         bad 6/6  good 6/6       
+15        bad 6/6  good 0/6         bad 6/6  good 0/6       
+16        bad 6/6  good 0/6         bad 6/6  good 0/6       
+17        bad 6/6  good 0/6         bad 6/6  good 0/6       
+18        bad 6/6  good 0/6         bad 6/6  good 0/6       
+21        bad 6/6  good 0/6         bad 6/6  good 0/6       
+22        bad 6/6  good 0/6         bad 0/6  good 0/6       
+31        bad 6/6  good 0/6         bad 6/6  good 0/6       
+32        bad 6/6  good 0/6         bad 6/6  good 0/6       
+34        bad 6/6  good 0/6         bad 6/6  good 6/6       
+41        bad 6/6  good 0/6         bad 6/6  good 0/6       
+42        bad 6/6  good 0/6         bad 6/6  good 0/6       
+44        bad 6/6  good 0/6         bad 6/6  good 0/6       
+45        bad 6/6  good 0/6         bad 0/6  good 0/6       
+51        bad 6/6  good 0/6         bad 0/6  good 0/6       
+52        bad 6/6  good 0/6         bad 0/6  good 0/6       
+53        bad 6/6  good 0/6         bad 0/6  good 0/6       
+54        bad 6/6  good 0/6         bad 0/6  good 0/6       
+61        bad 6/6  good 0/6         bad 0/6  good 0/6       
+63        bad 6/6  good 0/6         bad 0/6  good 0/6       
+64        bad 6/6  good 0/6         bad 0/6  good 0/6       
+65        bad 6/6  good 0/6         bad 0/6  good 0/6       
+66        bad 6/6  good 0/6         bad 0/6  good 0/6       
+67        bad 6/6  good 6/6         bad 0/6  good 0/6       
+68        bad 6/6  good 0/6         bad 0/6  good 0/6       
+
+wrong results (FN = bug not reported in the bad build, FP = report in the good build):
+FN     csa	CWE401_Memory_Leak__char_malloc_22
+FN     csa	CWE401_Memory_Leak__char_malloc_45
+FN     csa	CWE401_Memory_Leak__char_malloc_51
+FN     csa	CWE401_Memory_Leak__char_malloc_52
+FN     csa	CWE401_Memory_Leak__char_malloc_53
+FN     csa	CWE401_Memory_Leak__char_malloc_54
+FN     csa	CWE401_Memory_Leak__char_malloc_61
+FN     csa	CWE401_Memory_Leak__char_malloc_63
+FN     csa	CWE401_Memory_Leak__char_malloc_64
+FN     csa	CWE401_Memory_Leak__char_malloc_65
+FN     csa	CWE401_Memory_Leak__char_malloc_66
+FN     csa	CWE401_Memory_Leak__char_malloc_67
+FN     csa	CWE401_Memory_Leak__char_malloc_68
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_22
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_45
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_51
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_52
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_53
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_54
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_61
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_63
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_64
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_65
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_66
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_67
+FN     csa	CWE401_Memory_Leak__int64_t_malloc_68
+FN     csa	CWE401_Memory_Leak__int_malloc_22
+FN     csa	CWE401_Memory_Leak__int_malloc_45
+FN     csa	CWE401_Memory_Leak__int_malloc_51
+FN     csa	CWE401_Memory_Leak__int_malloc_52
+FN     csa	CWE401_Memory_Leak__int_malloc_53
+FN     csa	CWE401_Memory_Leak__int_malloc_54
+FN     csa	CWE401_Memory_Leak__int_malloc_61
+FN     csa	CWE401_Memory_Leak__int_malloc_63
+FN     csa	CWE401_Memory_Leak__int_malloc_64
+FN     csa	CWE401_Memory_Leak__int_malloc_65
+FN     csa	CWE401_Memory_Leak__int_malloc_66
+FN     csa	CWE401_Memory_Leak__int_malloc_67
+FN     csa	CWE401_Memory_Leak__int_malloc_68
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_22
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_45
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_51
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_52
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_53
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_54
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_61
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_63
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_64
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_65
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_66
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_67
+FN     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_68
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_22
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_45
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_51
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_52
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_53
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_54
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_61
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_63
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_64
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_65
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_66
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_67
+FN     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_68
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_22
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_45
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_51
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_52
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_53
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_54
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_61
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_63
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_64
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_65
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_66
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_67
+FN     csa	CWE401_Memory_Leak__wchar_t_malloc_68
+FN     mem-leak	CWE401_Memory_Leak__char_malloc_12
+FN     mem-leak	CWE401_Memory_Leak__int64_t_malloc_12
+FN     mem-leak	CWE401_Memory_Leak__int_malloc_12
+FN     mem-leak	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_12
+FN     mem-leak	CWE401_Memory_Leak__twoIntsStruct_malloc_12
+FN     mem-leak	CWE401_Memory_Leak__wchar_t_malloc_12
+FP     csa	CWE401_Memory_Leak__char_malloc_05
+FP     csa	CWE401_Memory_Leak__char_malloc_07
+FP     csa	CWE401_Memory_Leak__char_malloc_09
+FP     csa	CWE401_Memory_Leak__char_malloc_10
+FP     csa	CWE401_Memory_Leak__char_malloc_11
+FP     csa	CWE401_Memory_Leak__char_malloc_14
+FP     csa	CWE401_Memory_Leak__char_malloc_34
+FP     csa	CWE401_Memory_Leak__int64_t_malloc_05
+FP     csa	CWE401_Memory_Leak__int64_t_malloc_07
+FP     csa	CWE401_Memory_Leak__int64_t_malloc_09
+FP     csa	CWE401_Memory_Leak__int64_t_malloc_10
+FP     csa	CWE401_Memory_Leak__int64_t_malloc_11
+FP     csa	CWE401_Memory_Leak__int64_t_malloc_14
+FP     csa	CWE401_Memory_Leak__int64_t_malloc_34
+FP     csa	CWE401_Memory_Leak__int_malloc_05
+FP     csa	CWE401_Memory_Leak__int_malloc_07
+FP     csa	CWE401_Memory_Leak__int_malloc_09
+FP     csa	CWE401_Memory_Leak__int_malloc_10
+FP     csa	CWE401_Memory_Leak__int_malloc_11
+FP     csa	CWE401_Memory_Leak__int_malloc_14
+FP     csa	CWE401_Memory_Leak__int_malloc_34
+FP     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_05
+FP     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_07
+FP     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_09
+FP     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_10
+FP     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_11
+FP     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_14
+FP     csa	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_34
+FP     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_05
+FP     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_07
+FP     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_09
+FP     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_10
+FP     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_11
+FP     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_14
+FP     csa	CWE401_Memory_Leak__twoIntsStruct_malloc_34
+FP     csa	CWE401_Memory_Leak__wchar_t_malloc_05
+FP     csa	CWE401_Memory_Leak__wchar_t_malloc_07
+FP     csa	CWE401_Memory_Leak__wchar_t_malloc_09
+FP     csa	CWE401_Memory_Leak__wchar_t_malloc_10
+FP     csa	CWE401_Memory_Leak__wchar_t_malloc_11
+FP     csa	CWE401_Memory_Leak__wchar_t_malloc_14
+FP     csa	CWE401_Memory_Leak__wchar_t_malloc_34
+FP     mem-leak	CWE401_Memory_Leak__char_malloc_67
+FP     mem-leak	CWE401_Memory_Leak__int64_t_malloc_67
+FP     mem-leak	CWE401_Memory_Leak__int_malloc_67
+FP     mem-leak	CWE401_Memory_Leak__struct_twoIntsStruct_malloc_67
+FP     mem-leak	CWE401_Memory_Leak__twoIntsStruct_malloc_67
+FP     mem-leak	CWE401_Memory_Leak__wchar_t_malloc_67
