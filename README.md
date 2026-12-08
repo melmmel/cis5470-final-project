@@ -52,11 +52,11 @@ All commands below should run inside the container! Easiest way is to open a she
    opt-19 -S -passes=mem2reg prog.O0.ll -o prog.ll
    ```
 
-2. Pointer analysis and its checkers. For brevity, `ANDERSEN` below stands for `andersen-analysis/target/debug/andersen-analysis`:
+2. Pointer analysis and its checkers. For brevity, `ANDERSEN` below stands for `andersen-analysis/target/debug/andersen-analysis` (If the container doesn't automatically bulid the executable, build it with `cargo build` in the Docker terminal):
    - `ANDERSEN prog.ll mem_leak`: memory-leak checker
    - `ANDERSEN prog.ll stack_escape`: stack-escape checker
-constraints are removed
-   - NEED TO FILL
+   - `ANDERSEN prog.ll raw_dump`: print the raw output of the points-to analysis
+   - `ANDERSEN prog.ll ablation`: toggle inclusion and removal of Call / Ret constraints
    - `ANDERSEN prog.ll call_graph`: print the call graph
    - `ANDERSEN prog.ll json prog.pts.json`: export the points-to sets for the double-free analysis
 
@@ -66,7 +66,7 @@ constraints are removed
 
 ## Commands to reproduce the experiments
 
-Juliet evaluation (run inside container):
+### Juliet evaluation (run inside container):
 ```
 bash juliet-eval/run_juliet.sh --cwe 415 --csa
 bash juliet-eval/run_juliet.sh --cwe 415 --csa --supported
@@ -83,10 +83,16 @@ Explaination of the flags for `run_juliet.sh`:
   - For CWE-401 (memory-leak), we keep test cases that allocate using `malloc` (not `calloc`, `realloc`, etc)
 - `--keep`: keep the intermediate files (IR, points-to JSON, reports) and print where they are.
 
-Pointer-analysis ablation:
+### Pointer-analysis ablation:
 ```
-NEED TO FILL
+./andersen-analysis/target/debug/andersen-analysis test_progs/miniz.ll ablation
 ```
+
+### Stack Escape Analysis
+```
+./andersen-analysis/test_progs/llvm_progs/stack_escape/gemini_* stack_escape
+```
+(where you must replace "*" with the suffix of one of the 6 programs in the directory)
 
 ## (FYI) How the evaluation metrics are generated
 
