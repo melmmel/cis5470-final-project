@@ -1,20 +1,17 @@
 #!/usr/bin/env bash
-# Usage: bash run_juliet.sh [--cwe 415|401|562] [--supported] [--csa] [--keep]
+# Usage: bash run_juliet.sh [--cwe 415|401] [--supported] [--csa] [--keep]
 #   --cwe N       which Juliet test cases to run (default 415):
 #                   415  double free   our double-free analysis (dataflow + pointer analysis)
 #                   401  memory leak   andersen-analysis mem_leak (pointer analysis only)
-#                   562  stack escape  andersen-analysis stack_escape (pointer analysis only)
 #   --supported   only the test cases whose bug uses features our checker models:
 #                   415  flow variants 01-18, 31, 32, 34 (both frees in one function;
 #                        drops 21, 22, 41-68, where the second free is in another function)
 #                   401  test cases that allocate with malloc (drops calloc, realloc,
 #                        strdup and malloc_realloc, whose allocators are not modeled)
-#                   562  no filter
 #   --csa         also run Clang Static Analyzer on the same builds, scored by the
 #                 warning that matches the CWE:
 #                   415  "Attempt to free released memory"
 #                   401  "Potential leak of memory" / "Potential memory leak"
-#                   562  StackAddressEscape warnings
 #   --keep        keep the intermediate files (IR, points-to JSON, reports, CSA
 #                 output) and print where they are; by default they are deleted
 #
@@ -51,8 +48,7 @@ done
 case "$cwe" in
     415) dirname=CWE415_Double_Free;                      tool=double-free ;;
     401) dirname=CWE401_Memory_Leak;                      tool=mem-leak ;;
-    562) dirname=CWE562_Return_of_Stack_Variable_Address; tool=stack-escape ;;
-    *) echo "--cwe must be 415, 401 or 562" >&2; exit 2 ;;
+    *) echo "--cwe must be 415 or 401" >&2; exit 2 ;;
 esac
 JULIET="${JULIET:-$here/juliet/C}"
 CLANG="${CLANG:-clang-19}"
@@ -93,9 +89,6 @@ run_ours() {
         mem-leak)
             "$ANDERSEN" "$base.ll" mem_leak > "$r" 2>>"$base.err" || { echo error; return; }
             grep -q "^WARNING!" "$r" && echo yes || echo no ;;
-        stack-escape)
-            "$ANDERSEN" "$base.ll" stack_escape > "$r" 2>>"$base.err" || { echo error; return; }
-            grep -q "^Warning!" "$r" && echo yes || echo no ;;
     esac
 }
 
@@ -104,8 +97,6 @@ case "$cwe" in
          csa_pattern="Attempt to free released memory" ;;
     401) csa_checker=unix.Malloc
          csa_pattern="Potential leak of memory|Potential memory leak" ;;
-    562) csa_checker=core.StackAddressEscape
-         csa_pattern="\[core.StackAddressEscape\]" ;;
 esac
 
 # A test case is one .c file (..._01.c) or several (..._51a.c, ..._51b.c).
@@ -147,7 +138,7 @@ for c in $cases; do
             start=$(now)
             for f in $files; do       # CSA works on source files, one at a time
                 "$CLANG" --analyze -Xanalyzer -analyzer-checker="$csa_checker" \
-                         -Wno-return-stack-address -I "$support" "$flag" \
+                         -I "$support" "$flag" \
                          "$f" -o /dev/null 2>>"$base.csa"
             done
             secs=$(elapsed "$start")
